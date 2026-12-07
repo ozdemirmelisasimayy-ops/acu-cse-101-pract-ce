@@ -2,7 +2,23 @@
 
 import sys
 
-from scripts import grading
+from scripts import grading, grading_context, prepare_grading
+
+
+def test_legacy_prepare_grading_entrypoint_delegates_to_current_implementation(monkeypatch):
+    calls = []
+    monkeypatch.setattr(prepare_grading, "prepare_submission", lambda args: calls.append(args) or 0)
+
+    assert prepare_grading.main() == 0
+    assert calls == [None]
+
+
+def test_legacy_grading_context_entrypoint_calls_standalone_resolver(monkeypatch):
+    calls = []
+    monkeypatch.setattr(grading_context, "resolve_submission", lambda: calls.append(True) or 0)
+
+    assert grading_context.main() == 0
+    assert calls == [True]
 
 
 def test_prepare_command_checks_head_ref_before_preparing(monkeypatch, capsys):
